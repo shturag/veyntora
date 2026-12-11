@@ -28,6 +28,32 @@ from veyntora_providers.registry import register
 from veyntora_providers.secrets import SecretReader
 
 _FALLBACK_BETA = "server-side-fallback-2026-07-01"
+
+
+def _closed(schema: Any) -> bool:
+    """Every object in the schema sets additionalProperties to false (strict mode needs it)."""
+    if isinstance(schema, list):
+        return all(_closed(s) for s in schema)
+    if not isinstance(schema, dict):
+        return True
+    if schema.get("type") == "object" and schema.get("additionalProperties") is not False:
+        return False
+    return all(_closed(v) for v in schema.values() if isinstance(v, dict | list))
+
+
+def _tool(t: ToolSpec) -> dict[str, Any]:
+    """Strict (inputs always match the schema) for Veyntora's own closed schemas; tools from
+    MCP servers bring schemas of their own, which the API would refuse in strict mode."""
+    spec: dict[str, Any] = {
+        "name": t.name,
+        "description": t.description,
+        "input_schema": dict(t.parameters),
+    }
+    if _closed(t.parameters):
+        spec["strict"] = True
+    return spec
+
+
 _EFFORTS = {"low", "medium", "high", "xhigh", "max"}
 
 
@@ -108,15 +134,7 @@ class AnthropicLLM:
                 {"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}
             ]
         if tools:
-            params["tools"] = [
-                {
-                    "name": t.name,
-                    "description": t.description,
-                    "input_schema": dict(t.parameters),
-                    "strict": True,
-                }
-                for t in tools
-            ]
+            params["tools"] = [_tool(t) for t in tools]
         client = await self._client()
         async with client:
             # Server-side refusal fallback: on a policy decline the API re-runs the

@@ -1,8 +1,8 @@
 """Tool-use turns are sent the way each API expects them."""
 
-from veyntora_providers.adapters.anthropic_llm import AnthropicLLM
+from veyntora_providers.adapters.anthropic_llm import AnthropicLLM, _tool
 from veyntora_providers.adapters.openai_compat import _message
-from veyntora_providers.interfaces import ChatMessage, ToolCall
+from veyntora_providers.interfaces import ChatMessage, ToolCall, ToolSpec
 
 CALLS = (
     ToolCall("tu_1", "get_ticket", '{"key": "SUP-1"}'),
@@ -37,3 +37,22 @@ def test_openai_compatible_gets_tool_calls_on_the_assistant_turn() -> None:
         "function": {"name": "get_ticket", "arguments": '{"key": "SUP-1"}'},
     }
     assert _message(TURNS[3]) == {"role": "tool", "content": "SUP-1: open", "tool_call_id": "tu_1"}
+
+
+def test_anthropic_sends_strict_only_for_closed_schemas() -> None:
+    own = {
+        "type": "object",
+        "properties": {"query": {"type": "string"}},
+        "required": ["query"],
+        "additionalProperties": False,
+    }
+    # As an MCP server (here: compile_latex) describes its inputs: no additionalProperties.
+    mcp = {
+        "type": "object",
+        "properties": {"source": {"type": "string"}, "engine": {"enum": ["auto", "xelatex"]}},
+        "required": ["source"],
+    }
+    nested = {**own, "properties": {"q": {"type": "object", "properties": {}}}}
+    assert _tool(ToolSpec("search", "Search", own))["strict"] is True
+    assert "strict" not in _tool(ToolSpec("compile_latex", "Compile", mcp))
+    assert "strict" not in _tool(ToolSpec("x", "X", nested))

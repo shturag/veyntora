@@ -13,6 +13,7 @@ Notable changes, newest first. Versions follow [Semantic Versioning](https://sem
 
 - Security updates: dnspython 2.9.2; the web image installs Alpine's fixes (busybox, OpenSSL).
 - `make` set a broken `PYTHONPATH` (a file name glued to the channels path).
+- Agents on Claude (Anthropic API) failed with "Something went wrong" as soon as they had tools: tool schemas went out in strict mode, which the API refuses unless every object sets `additionalProperties: false` (MCP tools and the built-in search do not). Strict is now used only for such closed schemas.
 
 Planned: voice (speech-to-text and text-to-speech providers; ask by voice, hear answers). See the README's Roadmap.
 
