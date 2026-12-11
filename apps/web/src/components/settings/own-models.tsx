@@ -9,6 +9,7 @@ import type { components } from "@/lib/api/schema";
 import { api } from "@/lib/chat";
 
 import { control, field, Section } from "./section";
+import { SecretInput } from "@/components/secret-input";
 
 type Keys = components["schemas"]["KeysOut"];
 type Key = components["schemas"]["ByokOut"];
@@ -228,7 +229,7 @@ export function OwnModels({ initial }: { initial: Keys }) {
           </label>
           <label className={field}>
             {t("apiKey")}
-            <input name="key" type="password" autoComplete="off" required className={control} />
+            <SecretInput name="key" required className={control} />
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className={field}>
@@ -266,7 +267,7 @@ export function OwnModels({ initial }: { initial: Keys }) {
           <form onSubmit={(e) => rotate(e, dialog.key)} className="flex flex-col gap-3">
             <label className={field}>
               {t("newKey")}
-              <input name="key" type="password" autoComplete="off" required className={control} />
+              <SecretInput name="key" required className={control} />
             </label>
             <div className="grid grid-cols-2 gap-3">
               <label className={field}>

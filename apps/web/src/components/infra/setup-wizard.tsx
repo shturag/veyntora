@@ -16,6 +16,7 @@ import {
 } from "@/lib/infra-fields";
 
 import { ServiceFields } from "./service-fields";
+import { SecretInput } from "@/components/secret-input";
 
 type SetupState = {
   state: "setup" | "starting" | "failed" | "ready";
@@ -302,13 +303,11 @@ export function SetupWizard({ initial }: { initial: SetupState }) {
                 className="flex flex-col gap-1 text-[13px] font-medium"
               >
                 {ti("adminToken")}
-                <input
+                <SecretInput
                   id="setup-openbao-admin"
-                  type="password"
                   required
                   value={adminToken}
                   onChange={(e) => setAdminToken(e.target.value)}
-                  autoComplete="off"
                   className={input}
                 />
                 <span className="text-xs font-normal text-fg-muted">{ti("adminTokenHint")}</span>

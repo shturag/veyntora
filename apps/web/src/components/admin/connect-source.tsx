@@ -40,6 +40,7 @@ import {
   type GroupOption,
 } from "./source-forms";
 import { FileFilterFields, ReadingFields, readingFrom, type ReaderOption } from "./reading-fields";
+import { SecretInput } from "@/components/secret-input";
 
 // The type picker, by what the source holds.
 const KIND_GROUPS = {
@@ -292,13 +293,7 @@ export function ConnectSourceForm({
                   <div className="grid grid-cols-[1fr_200px] gap-3 max-[760px]:grid-cols-1">
                     <label className={labelClass}>
                       {type === "sharepoint" ? t("clientSecret") : t(`secretLabel.${type as "s3"}`)}
-                      <input
-                        name="client_secret"
-                        type="password"
-                        autoComplete="off"
-                        required
-                        className={inputClass}
-                      />
+                      <SecretInput name="client_secret" required className={inputClass} />
                     </label>
                     <label className={labelClass}>
                       {t("expires")}

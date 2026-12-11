@@ -8,6 +8,7 @@ import { useState, type FormEvent } from "react";
 
 import type { components } from "@/lib/api/schema";
 import { api } from "@/lib/chat";
+import { SecretInput } from "@/components/secret-input";
 
 const field = "flex flex-col gap-1 text-[13px] font-medium";
 const control = "h-10 w-full rounded-md border border-line-strong bg-surface px-3 text-sm";
@@ -174,10 +175,8 @@ export function ServerForm({ server }: { server?: Server }) {
       {auth === "bearer" || auth === "oauth_client" ? (
         <label className={field}>
           {auth === "bearer" ? t("apiKey") : t("clientSecret")}
-          <input
+          <SecretInput
             name="secret"
-            type="password"
-            autoComplete="off"
             required={!keepKey}
             placeholder={keepKey ? `••••${server?.secret_last4 ?? ""}` : undefined}
             className={control}

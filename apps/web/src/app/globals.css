@@ -17,6 +17,10 @@ body {
 
 /* In the base layer so utility classes (text-*) on links win. */
 @layer base {
+  /* Keys and passwords for services (SecretInput): a text field drawn as dots. */
+  input[data-secret][type="text"] {
+    -webkit-text-security: disc;
+  }
   a {
     color: var(--vey-accent);
   }

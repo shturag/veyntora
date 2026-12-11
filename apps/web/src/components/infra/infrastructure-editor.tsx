@@ -24,6 +24,7 @@ import { initialValues, toSettings, type InfraService, type Values } from "@/lib
 import { sameText } from "@/lib/dates";
 
 import { ServiceFields } from "./service-fields";
+import { SecretInput } from "@/components/secret-input";
 
 type Infra = components["schemas"]["InfrastructureOut"];
 type Core = components["schemas"]["CoreServiceOut"];
@@ -262,12 +263,10 @@ function CoreCard({
                   className="flex flex-col gap-1 text-[13px] font-medium"
                 >
                   {t("reissue")}
-                  <input
+                  <SecretInput
                     id="infra-openbao-admin"
-                    type="password"
                     value={adminToken}
                     onChange={(e) => setAdminToken(e.target.value)}
-                    autoComplete="off"
                     className={input}
                   />
                   <span className="text-xs font-normal text-fg-muted">{t("reissueHint")}</span>

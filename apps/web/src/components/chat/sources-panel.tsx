@@ -123,9 +123,7 @@ function SourceCard({ citation: c, messageId }: { citation: CitationMeta; messag
   const title = plainText(c.title);
   // A tool's name is shown as it is ("search_knowledge_base" is not Markdown).
   const section = kind === "tool" ? c.section : plainText(c.section);
-  const where = [section, c.page ? t("page", { page: c.page }) : null]
-    .filter(Boolean)
-    .join(" · ");
+  const where = [section, c.page ? t("page", { page: c.page }) : null].filter(Boolean).join(" · ");
   return (
     <article
       id={`source-${c.n}`}

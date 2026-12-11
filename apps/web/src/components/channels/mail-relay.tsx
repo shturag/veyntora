@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react";
 
 import type { components } from "@/lib/api/schema";
 import { api } from "@/lib/chat";
+import { SecretInput } from "@/components/secret-input";
 
 type Mail = components["schemas"]["MailOut"];
 const control =
@@ -105,10 +106,8 @@ export function MailRelay({ mail, canEdit }: { mail: Mail; canEdit: boolean }) {
           </label>
           <label className={field}>
             {t("password")}
-            <input
+            <SecretInput
               name="password"
-              type="password"
-              autoComplete="new-password"
               placeholder={mail.password_last4 ? t("keep", { last4: mail.password_last4 }) : ""}
               className={control}
             />

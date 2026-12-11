@@ -225,20 +225,23 @@ export function ImportCsv({ setId }: { setId: string }) {
       submit={t("import")}
       state={state}
       onSubmit={(f) =>
-        state.run(async () => {
-          const res = await fetch(
-            `/api/v1/admin/evaluation/sets/${setId}/import?skip_duplicates=${f.get("skip") === "on"}`,
-            { method: "POST", body: f, headers: CSRF_HEADERS },
-          );
-          const out = (await res.json().catch(() => ({}))) as {
-            imported?: number;
-            skipped?: number;
-            detail?: string;
-          };
-          if (!res.ok)
-            throw new Error(typeof out.detail === "string" ? out.detail : `${res.status}`);
-          return out;
-        }, (out) => t("imported", { imported: out.imported ?? 0, skipped: out.skipped ?? 0 }))
+        state.run(
+          async () => {
+            const res = await fetch(
+              `/api/v1/admin/evaluation/sets/${setId}/import?skip_duplicates=${f.get("skip") === "on"}`,
+              { method: "POST", body: f, headers: CSRF_HEADERS },
+            );
+            const out = (await res.json().catch(() => ({}))) as {
+              imported?: number;
+              skipped?: number;
+              detail?: string;
+            };
+            if (!res.ok)
+              throw new Error(typeof out.detail === "string" ? out.detail : `${res.status}`);
+            return out;
+          },
+          (out) => t("imported", { imported: out.imported ?? 0, skipped: out.skipped ?? 0 }),
+        )
       }
     >
       <p className="m-0 text-xs text-fg-muted">{t("csvColumns")}</p>

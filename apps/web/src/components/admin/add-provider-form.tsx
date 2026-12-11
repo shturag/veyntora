@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { api } from "@/lib/chat";
+import { SecretInput } from "@/components/secret-input";
 
 export type AdapterOption = { capability: string; adapter: string; external_only: boolean };
 
@@ -181,10 +182,8 @@ export function AddProviderForm({ adapters }: { adapters: AdapterOption[] }) {
           <div className="grid grid-cols-[1fr_auto] gap-3 max-[760px]:grid-cols-1">
             <label className={label}>
               {DATABASE.has(key) ? t("databasePassword") : t("apiKey")}
-              <input
+              <SecretInput
                 name="secret"
-                type="password"
-                autoComplete="off"
                 required={current.external_only && !KEY_OPTIONAL.has(key)}
                 className={input}
               />

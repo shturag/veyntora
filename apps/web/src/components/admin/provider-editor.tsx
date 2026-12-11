@@ -8,6 +8,7 @@ import { useState, type FormEvent } from "react";
 
 import { api } from "@/lib/chat";
 import { sameText } from "@/lib/dates";
+import { SecretInput } from "@/components/secret-input";
 
 export type ProviderRow = {
   id: string;
@@ -389,13 +390,7 @@ export function ProviderEditor({
             <form onSubmit={replaceKey} className="flex flex-col gap-3">
               <label className={label}>
                 {provider.has_secret ? t("newKey") : t("addKey")}
-                <input
-                  name="secret"
-                  type="password"
-                  autoComplete="off"
-                  required
-                  className={input}
-                />
+                <SecretInput name="secret" required className={input} />
               </label>
               <div
                 className={`grid items-end gap-3 max-[560px]:grid-cols-1 ${

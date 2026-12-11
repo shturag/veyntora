@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import { FIELDS, SECRETS, type InfraService, type Values } from "@/lib/infra-fields";
+import { SecretInput } from "@/components/secret-input";
 
 const input = "h-10 w-full rounded-md border border-line-strong bg-surface px-3 text-sm";
 const label = "flex flex-col gap-1 text-[13px] font-medium";
@@ -70,15 +71,13 @@ export function ServiceFields({
         return (
           <label key={s.name} htmlFor={id(s.name)} className={label}>
             {t(`secrets.${s.name}`)}
-            <input
+            <SecretInput
               id={id(s.name)}
               name={s.name}
-              type="password"
               value={secrets[s.name] ?? ""}
               onChange={(e) => onSecret(s.name, e.target.value)}
               required={!last4 && !s.optional}
               disabled={disabled}
-              autoComplete="new-password"
               placeholder={last4 ? (saved ? t("keepSecret", { last4: saved }) : t("keepSet")) : ""}
               className={input}
             />

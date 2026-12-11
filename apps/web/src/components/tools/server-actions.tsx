@@ -8,6 +8,7 @@ import { useState, type FormEvent } from "react";
 
 import type { components } from "@/lib/api/schema";
 import { api } from "@/lib/chat";
+import { SecretInput } from "@/components/secret-input";
 
 type Server = components["schemas"]["ServerDetail"];
 type Message = { ok: boolean; text: string } | null;
@@ -225,10 +226,8 @@ export function ReplaceKey({ server }: { server: Server }) {
         <form id="replace-key" onSubmit={submit} className="flex flex-col gap-3">
           <label className="flex flex-col gap-1.5 text-[13px] font-medium">
             {t("apiKey")}
-            <input
+            <SecretInput
               name="secret"
-              type="password"
-              autoComplete="off"
               required
               className="h-10 rounded-md border border-line-strong bg-surface px-3 text-sm"
             />

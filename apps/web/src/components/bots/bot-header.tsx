@@ -50,7 +50,9 @@ export async function BotHeader({
             {t(`statuses.${bot.status}` as "statuses.live")}
             {bot.live_version ? ` v${bot.live_version}` : ""}
           </Badge>
-          {bot.draft_version && bot.draft_version !== bot.live_version && bot.draft_changes !== 0 ? (
+          {bot.draft_version &&
+          bot.draft_version !== bot.live_version &&
+          bot.draft_changes !== 0 ? (
             <Badge tone="accent">{t("draft", { version: bot.draft_version })}</Badge>
           ) : null}
         </div>

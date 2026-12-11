@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react";
 
 import type { components } from "@/lib/api/schema";
 import { api } from "@/lib/chat";
+import { SecretInput } from "@/components/secret-input";
 
 type Settings = components["schemas"]["BotChannelOut"];
 const control = "h-10 rounded-md border border-line-strong bg-surface px-3 text-sm font-normal";
@@ -96,10 +97,8 @@ export function BotChannelForm({
           {spec.secrets.map((k) => (
             <label key={k} className="flex flex-col gap-1 text-[13px] font-medium">
               {t(`fields.${k}`)}
-              <input
+              <SecretInput
                 name={k}
-                type="password"
-                autoComplete="off"
                 disabled={!canEdit}
                 placeholder={
                   initial.has_secret ? t("keep", { last4: initial.secret_last4 ?? "····" }) : ""

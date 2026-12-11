@@ -38,6 +38,7 @@ import {
   type SharePointSettings,
 } from "./source-forms";
 import { FileFilterFields, ReadingFields, readingFrom, type ReaderOption } from "./reading-fields";
+import { SecretInput } from "@/components/secret-input";
 
 type Source = components["schemas"]["SourceOut"];
 
@@ -283,7 +284,7 @@ function SecretForm({
       <div className="flex flex-wrap items-end gap-2">
         <label className={`${labelClass} min-w-56 flex-1`}>
           {label}
-          <input name="secret" type="password" autoComplete="off" required className={inputClass} />
+          <SecretInput name="secret" required className={inputClass} />
         </label>
         <label className={labelClass}>
           {t("expires")}

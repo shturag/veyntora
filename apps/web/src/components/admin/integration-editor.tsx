@@ -8,6 +8,7 @@ import { useState, type FormEvent } from "react";
 
 import { api } from "@/lib/chat";
 import { sameText } from "@/lib/dates";
+import { SecretInput } from "@/components/secret-input";
 
 export type IntegrationRow = {
   kind: "langfuse" | "grafana";
@@ -161,7 +162,7 @@ export function IntegrationEditor({
       <span className="grid grid-cols-[minmax(0,1fr)_10rem_auto] items-end gap-2 max-[560px]:grid-cols-1">
         <label className={label}>
           {row.has_secret ? t("newKey") : t(`kinds.${row.kind}.key`)}
-          <input name="secret" type="password" autoComplete="off" required className={input} />
+          <SecretInput name="secret" required className={input} />
         </label>
         <label className={label}>
           {t("expires")}
