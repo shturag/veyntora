@@ -4,6 +4,10 @@ Notable changes, newest first. Versions follow [Semantic Versioning](https://sem
 
 ## Unreleased
 
+### Added
+
+- **LaTeX** (ADR 0043): `.tex` files are accepted by uploads, connectors, Git sources, My files and chat attachments, and kept exactly as written. The code interpreter compiles LaTeX (pdfLaTeX, XeLaTeX, moderncv, KOMA-Script letters, German); the PDFs appear as download buttons under the answer. With masked personal data, an in-house sandbox compiles with the real values.
+
 Planned: voice (speech-to-text and text-to-speech providers; ask by voice, hear answers). See the README's Roadmap.
 
 ## 1.0.0 · 2026-11-10

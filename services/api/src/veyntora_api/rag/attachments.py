@@ -28,7 +28,12 @@ MAX_PROMPT_CHARS = 48_000
 MAX_PER_QUESTION = 5
 MAX_PER_CONVERSATION = 10
 
-TEXT_TYPES = {".txt": "text/plain", ".md": "text/markdown", ".csv": "text/csv"}
+TEXT_TYPES = {
+    ".txt": "text/plain",
+    ".md": "text/markdown",
+    ".csv": "text/csv",
+    ".tex": "text/x-tex",
+}
 HTML_TYPES = {".html": "text/html", ".htm": "text/html"}
 PARSED_TYPES = {
     ".pdf": "application/pdf",
@@ -44,7 +49,7 @@ PARSED_TYPES = {
 
 
 NO_PARSER = (
-    "This assistant reads text files only (.txt, .md, .csv, .html). For PDF, Office and "
+    "This assistant reads text files only (.txt, .md, .csv, .tex, .html). For PDF, Office and "
     "image files an admin needs to give it a document parser."
 )
 

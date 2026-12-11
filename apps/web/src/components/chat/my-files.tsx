@@ -15,7 +15,7 @@ type MyFile = {
   error: string | null;
 };
 
-const ACCEPT = ".pdf,.docx,.pptx,.xlsx,.html,.htm,.md,.txt,.csv,.png,.jpg,.jpeg,.tif,.tiff";
+const ACCEPT = ".pdf,.docx,.pptx,.xlsx,.html,.htm,.md,.txt,.csv,.tex,.png,.jpg,.jpeg,.tif,.tiff";
 
 /** Upload files to "My files". Throws with the API's message on failure. */
 async function uploadMyFiles(files: FileList | File[]): Promise<void> {

@@ -25,6 +25,7 @@ const FILE_TYPES = [
   "md",
   "txt",
   "csv",
+  "tex",
   "png",
   "jpg",
   "tiff",

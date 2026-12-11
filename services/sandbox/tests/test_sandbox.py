@@ -23,6 +23,14 @@ def test_runs_code_and_returns_output_and_files() -> None:
     assert file["name"] == "result.csv" and file["mime"] == "text/csv"
 
 
+def test_pdfs_come_back_and_latex_byproducts_do_not() -> None:
+    out = server.run(
+        "for name in ('cv.pdf', 'cv.aux', 'cv.log', 'cv.fls'):\n"
+        "    open(name, 'wb').write(b'%PDF-1.5 x' if name.endswith('.pdf') else b'x')"
+    )
+    assert [(f["name"], f["mime"]) for f in out["files"]] == [("cv.pdf", "application/pdf")]
+
+
 def test_errors_come_back_as_output() -> None:
     out = server.run("1 / 0")
     assert out["exit_code"] == 1 and "ZeroDivisionError" in out["stderr"]

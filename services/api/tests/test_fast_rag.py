@@ -1061,6 +1061,50 @@ async def test_the_code_interpreter_runs_code_and_answers_with_its_output(rag: R
     assert "run_python tool" in llm.turns[0][0].content
 
 
+@pytest.mark.parametrize("hosting", [Hosting.SELF_HOSTED, Hosting.EXTERNAL])
+async def test_an_inhouse_sandbox_gets_the_real_values_and_returns_pdfs(hosting: Hosting) -> None:
+    from types import SimpleNamespace  # noqa: PLC0415
+
+    from veyntora_api.rag.guard import Masker  # noqa: PLC0415
+
+    class PdfRunner:
+        def __init__(self) -> None:
+            self.codes: list[str] = []
+
+        async def run(self, code: str) -> CodeResult:
+            self.codes.append(code)
+            name = "Jane Roe" if "Jane Roe" in code else "[PERSON_1]"
+            return CodeResult(
+                f"compiled the CV of {name}\n",
+                "",
+                0,
+                files=(CodeFile("cv.pdf", "application/pdf", b"%PDF-1.5 cv"),),
+            )
+
+    runner, sandbox_id = PdfRunner(), uuid4()
+
+    class Adapters:
+        async def get(self, instance_id: UUID) -> Any:
+            return runner
+
+    masker = Masker({"Jane Roe": "[PERSON_1]"}, {"[PERSON_1]": "Jane Roe"})
+    ctx: Any = SimpleNamespace(
+        spec=SimpleNamespace(chat=SimpleNamespace(code_instance_id=sandbox_id)),
+        hosting=lambda instance_id: hosting,
+    )
+    run = pipeline._Run(started=0.0)
+    call = ToolCall("c1", "run_python", '{"code": "make_cv(\'[PERSON_1]\')"}')
+    seen = await pipeline._run_code(Adapters(), ctx, run, call, masker)  # type: ignore[arg-type]
+
+    inhouse = hosting is Hosting.SELF_HOSTED
+    # The PDF carries the real name only when the sandbox is in-house; the model never sees it.
+    assert runner.codes == ["make_cv('Jane Roe')" if inhouse else "make_cv('[PERSON_1]')"]
+    assert "Jane Roe" not in seen and "[PERSON_1]" in seen and "cv.pdf" in seen
+    [ran] = run.code_runs
+    assert ran["code"] == "make_cv('Jane Roe')" and "Jane Roe" in ran["stdout"]
+    assert [(f["name"], f["mime"]) for f in ran["files"]] == [("cv.pdf", "application/pdf")]
+
+
 async def test_a_failing_personal_data_check_refuses_with_a_reason() -> None:
     from veyntora_api.rag.guard import find_pii  # noqa: PLC0415
 

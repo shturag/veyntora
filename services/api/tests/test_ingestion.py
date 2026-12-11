@@ -399,6 +399,22 @@ def test_upload_types_are_checked_by_content() -> None:
         knowledge.upload_type("memo.docx", b"plain text")
     with pytest.raises(knowledge.KnowledgeError, match="not supported"):
         knowledge.upload_type("run.exe", b"MZ")
+    assert knowledge.upload_type("cv.tex", "\\name{Jörg}{Ä}".encode()) == "text/x-tex"
+    with pytest.raises(knowledge.KnowledgeError, match="not UTF-8"):
+        knowledge.upload_type("cv.tex", b"\\name{J\xf6rg}")
+
+
+def test_latex_reaches_the_parser_as_written() -> None:
+    from types import SimpleNamespace  # noqa: PLC0415
+
+    from veyntora_workers.ingest import _parser_file  # noqa: PLC0415
+
+    tex = b"\\cventry{2021}{ACME \\& Co.}{30\\,\\%}\\\\ next\n% note\n```\n"
+    doc: Any = SimpleNamespace(path="/cv.tex", mime_type="text/x-tex")
+    ref = _parser_file(doc, tex)
+    assert (ref.filename, ref.mime_type) == ("/cv.md", "text/markdown")
+    # One fence longer than any backticks inside, around the unchanged source.
+    assert ref.content == b"````latex\n" + tex.rstrip(b"\n") + b"\n````\n"
 
 
 async def test_upload_source_needs_readers(world: World) -> None:

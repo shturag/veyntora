@@ -121,7 +121,7 @@ Contributions are welcome: bug reports, fixes, connectors, providers and transla
 | `services/graphs` | LangGraph graphs served by Aegra: Fast answers, the assistant (Auto and Agent), Playground, automations |
 | `services/workers` | Celery: syncing data sources, indexing, scans, schedules, retention |
 | `services/channels` | Microsoft Teams and Slack |
-| `services/sandbox` | Code interpreter, on an internal network without internet access |
+| `services/sandbox` | Code interpreter (Python, LaTeX to PDF), on an internal network without internet access |
 | `packages/spec` | Pipeline and automation specs (Pydantic) and generated TS types |
 | `packages/providers` | Provider interfaces, adapters, MCP client, secret scrubber |
 | `packages/ui` | Design tokens and shared components |

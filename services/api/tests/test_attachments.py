@@ -15,6 +15,8 @@ async def test_plain_text_and_html_are_read_without_a_parser() -> None:
     assert text == "Hello\nworld"
     text, _ = await attachments.read_text("legacy.txt", "Grüße".encode("cp1252"), None)
     assert text == "Grüße"
+    tex = "\\cventry{ACME \\& Co.}{30\\,\\%}\\\\"
+    assert await attachments.read_text("cv.tex", tex.encode(), None) == (tex, "text/x-tex")
 
 
 async def test_other_formats_need_the_parser() -> None:

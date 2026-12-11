@@ -50,3 +50,4 @@ To add one: copy the shape of a recent record (title, status and date, Context, 
 | [0040](0040-reading-per-source.md) | Each data source chooses how its documents are read |
 | [0041](0041-website-sign-in-and-rendering.md) | Websites behind a sign-in, built by scripts, or with messy addresses |
 | [0042](0042-pgvector.md) | pgvector as a second vector store |
+| [0043](0043-latex.md) | LaTeX: read as written, compiled in the sandbox |

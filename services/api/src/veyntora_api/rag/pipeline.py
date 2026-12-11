@@ -945,14 +945,20 @@ def sources_block(sources: Sequence[Source]) -> str:
 # Code runs the model may make for one answer (ADR 0030).
 MAX_CODE_RUNS = 4
 _TOOL_OUTPUT_CHARS = 4000
-# Charts shown with the answer: images only, up to this size each.
+# Files shown with the answer: charts, and PDFs (LaTeX, ADR 0043) to download; up to this
+# size each, at most as many as the sandbox returns.
 _SHOWN_FILE_BYTES = 700_000
+_SHOWN_FILES = 5
 
 RUN_PYTHON = ToolSpec(
     "run_python",
     "Run Python 3 code in a sandbox without internet access and get back what it prints. "
     "numpy, pandas and matplotlib are installed. Save charts with plt.savefig('name.png'); "
-    "they are shown to the person. Each run starts empty: nothing is kept between runs.",
+    "they are shown to the person. LaTeX is installed (latexmk, pdflatex, xelatex; moderncv, "
+    "KOMA-Script, fontawesome5, German): write a .tex file and run e.g. "
+    "subprocess.run(['latexmk', '-pdf', '-interaction=nonstopmode', '-halt-on-error', "
+    "'cv.tex'], capture_output=True, text=True); PDFs written are offered to the person to "
+    "download. Each run starts empty: nothing is kept between runs.",
     {
         "type": "object",
         "properties": {"code": {"type": "string", "description": "The Python code to run."}},
@@ -963,7 +969,9 @@ RUN_PYTHON = ToolSpec(
 _CODE_NOTE = """
 You can run Python with the run_python tool. Use it for calculations, data analysis and
 charts instead of working numbers out in your head, then answer with the results. Print
-what you need to see."""
+what you need to see. To make a PDF, compile LaTeX in the sandbox: the person gets the PDF
+as a download with your answer. If compiling fails, print the end of the log, fix the
+LaTeX and run again."""
 
 
 async def _run_code(
@@ -978,15 +986,20 @@ async def _run_code(
     if call.name != RUN_PYTHON.name or not code.strip():
         return "Error: call run_python with the code to run."
     reveal = masker.unmask if masker is not None else (lambda t: t)
+    # An in-house sandbox runs the code with personal data put back, so files it makes
+    # (a CV as PDF) carry the real values; what it prints is masked again for the model.
+    inhouse = ctx.hosting(ctx.spec.chat.code_instance_id) is not Hosting.EXTERNAL
+    hide = masker.remask if masker is not None and inhouse else (lambda t: t)
     t0 = time.perf_counter()
     try:
-        out = await (await _adapter(adapters, ctx.spec.chat.code_instance_id)).run(code)
+        adapter = await _adapter(adapters, ctx.spec.chat.code_instance_id)
+        out = await adapter.run(reveal(code) if inhouse else code)
     except Exception as exc:  # the sandbox being down must not cost the answer
         log.warning("code.failed", error=type(exc).__name__)
         run.warning = run.warning or "The code interpreter was not available for this answer."
         return "Error: the sandbox is not available; answer without running code."
     run.steps["code"] = run.steps.get("code", 0) + round((time.perf_counter() - t0) * 1000)
-    images = [f for f in out.files if f.mime.startswith("image/")]
+    shown = [f for f in out.files if f.mime.startswith("image/") or f.mime == "application/pdf"]
     run.code_runs.append(
         {
             "code": reveal(code),
@@ -1000,14 +1013,14 @@ async def _run_code(
                     "mime": f.mime,
                     "base64": base64.b64encode(f.content).decode(),
                 }
-                for f in images
+                for f in shown
                 if len(f.content) <= _SHOWN_FILE_BYTES
-            ][:3],
+            ][:_SHOWN_FILES],
         }
     )
     written = ", ".join(f.name for f in out.files) or "none"
     status = "stopped: took too long" if out.timed_out else f"exit code {out.exit_code}"
-    return (
+    return hide(
         f"{status}\nstdout:\n{out.stdout[-_TOOL_OUTPUT_CHARS:]}\n"
         f"stderr:\n{out.stderr[-_TOOL_OUTPUT_CHARS:]}\nfiles written: {written}"
     )

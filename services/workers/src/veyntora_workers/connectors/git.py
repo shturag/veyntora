@@ -40,6 +40,7 @@ DOCUMENTS = {
     ".pptx": ".pptx",
     ".xlsx": ".xlsx",
     ".csv": ".csv",
+    ".tex": ".tex",
 }
 
 

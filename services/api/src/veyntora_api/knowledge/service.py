@@ -50,6 +50,7 @@ UPLOAD_TYPES: dict[str, str] = {
     ".md": "text/markdown",
     ".txt": "text/plain",
     ".csv": "text/csv",
+    ".tex": "text/x-tex",
     ".png": "image/png",
     ".jpg": "image/jpeg",
     ".jpeg": "image/jpeg",
@@ -63,7 +64,7 @@ _MAGIC: dict[str, tuple[bytes, ...]] = {
     "image/tiff": (b"II*\x00", b"MM\x00*"),
 }
 _OOXML = b"PK\x03\x04"
-_TEXT = frozenset({"text/html", "text/markdown", "text/plain", "text/csv"})
+_TEXT = frozenset({"text/html", "text/markdown", "text/plain", "text/csv", "text/x-tex"})
 
 
 class KnowledgeError(ValueError):

@@ -3,7 +3,8 @@
 Reached only by the graph server, on an internal Docker network without internet access.
 Each run is a fresh `python -I` process in its own empty folder, which is deleted
 afterwards, with limits on CPU time, memory, file size, processes and wall time. Files the
-code writes (charts, CSV) come back with the output. Nothing is kept between runs.
+code writes (charts, CSV, PDFs compiled with LaTeX) come back with the output. Nothing is
+kept between runs.
 
 Standard library only; the libraries offered to the code are listed in requirements.txt.
 """
@@ -47,6 +48,7 @@ MIME = {
     ".csv": "text/csv",
     ".txt": "text/plain",
     ".json": "application/json",
+    ".pdf": "application/pdf",
 }
 # Runs at the same time; more wait their turn.
 SLOTS = threading.BoundedSemaphore(int(os.environ.get("SANDBOX_PARALLEL", "2")))

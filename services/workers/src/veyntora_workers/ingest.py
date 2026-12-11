@@ -12,6 +12,7 @@ veyntora_api.knowledge.profiles). Every chunk carries the document's ACL princip
 from __future__ import annotations
 
 import posixpath
+import re
 import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -114,6 +115,12 @@ def _parser_file(doc: Document, content: bytes) -> FileRef:
     # Docling has no plain-text reader; plain text is valid Markdown.
     name, mime = doc.path, doc.mime_type or "application/octet-stream"
     if mime == "text/plain":
+        name, mime = posixpath.splitext(name)[0] + ".md", "text/markdown"
+    elif mime == "text/x-tex":
+        # As Markdown, LaTeX would lose its escapes (\%, \&, \\) and line breaks; a code
+        # block keeps it as written (ADR 0043).
+        fence = "`" * max([3, *(len(m) + 1 for m in re.findall(rb"`{3,}", content))])
+        content = f"{fence}latex\n".encode() + content.rstrip(b"\n") + f"\n{fence}\n".encode()
         name, mime = posixpath.splitext(name)[0] + ".md", "text/markdown"
     return FileRef(name, mime, content)
 

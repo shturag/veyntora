@@ -97,6 +97,12 @@ class Masker:
             text = text.replace(token, value)
         return text
 
+    def remask(self, text: str) -> str:
+        """Puts the placeholders back for values masked before (output of unmasked text)."""
+        for value in sorted(self.by_value, key=len, reverse=True):
+            text = text.replace(value, self.by_value[value])
+        return text
+
     @property
     def count(self) -> int:
         return len(self.by_value)

@@ -1,7 +1,15 @@
 "use client";
 
 import { Badge, Button, cn, Tooltip } from "@veyntora/ui";
-import { Bookmark, BookmarkCheck, Copy, RotateCcw, ThumbsDown, ThumbsUp } from "lucide-react";
+import {
+  Bookmark,
+  BookmarkCheck,
+  Copy,
+  FileDown,
+  RotateCcw,
+  ThumbsDown,
+  ThumbsUp,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Popover } from "radix-ui";
@@ -562,20 +570,45 @@ function CodeRuns({ runs }: { runs: CodeRun[] }) {
               </pre>
             ) : null}
           </details>
-          {run.files.map((f) => (
-            // Charts the code drew; data: URLs of images the sandbox returned.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={f.name}
-              src={`data:${f.mime};base64,${f.base64}`}
-              alt={t("chart", { name: f.name })}
-              className="max-w-full rounded-md border border-line bg-white"
-            />
-          ))}
+          {run.files.some((f) => !f.mime.startsWith("image/")) ? (
+            <div className="flex flex-wrap gap-2">
+              {run.files
+                .filter((f) => !f.mime.startsWith("image/"))
+                .map((f) => (
+                  <Button key={f.name} variant="secondary" size="sm" onClick={() => save(f)}>
+                    <FileDown aria-hidden className="size-4" />
+                    {t("downloadFile", { name: f.name.split("/").pop() ?? f.name })}
+                  </Button>
+                ))}
+            </div>
+          ) : null}
+          {run.files
+            .filter((f) => f.mime.startsWith("image/"))
+            .map((f) => (
+              // Charts the code drew; data: URLs of images the sandbox returned.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={f.name}
+                src={`data:${f.mime};base64,${f.base64}`}
+                alt={t("chart", { name: f.name })}
+                className="max-w-full rounded-md border border-line bg-white"
+              />
+            ))}
         </div>
       ))}
     </div>
   );
+}
+
+/** Saves a file the code wrote (a PDF compiled with LaTeX) under its own name. */
+function save(file: CodeRun["files"][number]) {
+  const bytes = Uint8Array.from(atob(file.base64), (c) => c.charCodeAt(0));
+  const url = URL.createObjectURL(new Blob([bytes], { type: file.mime }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = file.name.split("/").pop() ?? file.name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /** The answer's "from N documents" line; where a panel can show its sources, it opens them. */

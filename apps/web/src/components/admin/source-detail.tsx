@@ -452,7 +452,7 @@ export function UploadFiles({ sourceId }: { sourceId: string }) {
           type="file"
           multiple
           required
-          accept=".pdf,.docx,.pptx,.xlsx,.html,.htm,.md,.txt,.csv,.png,.jpg,.jpeg,.tif,.tiff"
+          accept=".pdf,.docx,.pptx,.xlsx,.html,.htm,.md,.txt,.csv,.tex,.png,.jpg,.jpeg,.tif,.tiff"
           className="text-sm"
         />
       </label>
