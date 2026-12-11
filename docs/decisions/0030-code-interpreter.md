@@ -29,7 +29,7 @@ Status: accepted · 2026-11-02
   - Limits: 20 s of CPU, 30 s of wall time (the whole process group is killed), 768 MB of memory, 20 MB per file, 32 processes.
   - At most 2 runs at a time.
 - **Logging:** neither the code nor its output is logged.
-- **Libraries:** pinned `numpy` 2.2.6, `pandas` 2.2.3 and `matplotlib` 3.10.3, and TeX Live for LaTeX (ADR 0043). Nothing is installed at run time.
+- **Libraries:** pinned `numpy` 2.2.6, `pandas` 2.2.3 and `matplotlib` 3.10.3. Nothing is installed at run time.
 - **Optional token:** if `SANDBOX_TOKEN` is set, callers must send it. Store the same value as the provider's key.
 
 ## Output

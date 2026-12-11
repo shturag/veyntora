@@ -103,6 +103,7 @@ def _payload(
         "small_talk": result.small_talk,
         "reasoning": result.reasoning or None,
         "code_runs": result.code_runs or None,
+        "files": result.files or None,
         "cut_off": result.cut_off,
         "latency_ms": result.latency_ms,
         "handoff_available": result.outcome != "answered" and experts,

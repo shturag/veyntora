@@ -6,7 +6,13 @@ Notable changes, newest first. Versions follow [Semantic Versioning](https://sem
 
 ### Added
 
-- **LaTeX** (ADR 0043): `.tex` files are accepted by uploads, connectors, Git sources, My files and chat attachments, and kept exactly as written. The code interpreter compiles LaTeX (pdfLaTeX, XeLaTeX, moderncv, KOMA-Script letters, German); the PDFs appear as download buttons under the answer. With masked personal data, an in-house sandbox compiles with the real values.
+- **LaTeX** (ADR 0043): `.tex` files are accepted by uploads, connectors, Git sources, My files and chat attachments, and kept exactly as written. A new optional MCP server, `services/latex` (`docker compose --profile latex up -d`), compiles LaTeX to PDF (pdfLaTeX, XeLaTeX, moderncv, KOMA-Script letters, German); in Agent mode the PDFs appear as download buttons under the answer.
+- **Files from tools:** MCP tools can return PDFs and pictures for the person; the code interpreter offers PDFs it writes as downloads too.
+
+### Fixed
+
+- Security updates: dnspython 2.9.2; the web image installs Alpine's fixes (busybox, OpenSSL).
+- `make` set a broken `PYTHONPATH` (a file name glued to the channels path).
 
 Planned: voice (speech-to-text and text-to-speech providers; ask by voice, hear answers). See the README's Roadmap.
 

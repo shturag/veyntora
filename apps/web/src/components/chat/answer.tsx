@@ -24,6 +24,7 @@ import {
   type AgentStep,
   type AnswerMeta,
   type CitationMeta,
+  type AnswerFile,
   type CodeRun,
 } from "@/lib/chat";
 import { useSmoothText } from "@/lib/smooth-text";
@@ -477,6 +478,7 @@ export function AnswerBlock({
         </details>
       ) : null}
       {meta.code_runs?.length ? <CodeRuns runs={meta.code_runs} /> : null}
+      {meta.files?.length ? <FileDownloads files={meta.files} /> : null}
       {answered ? (
         <>
           <AnswerText text={shownText} meta={meta} typing={typing} />
@@ -570,18 +572,7 @@ function CodeRuns({ runs }: { runs: CodeRun[] }) {
               </pre>
             ) : null}
           </details>
-          {run.files.some((f) => !f.mime.startsWith("image/")) ? (
-            <div className="flex flex-wrap gap-2">
-              {run.files
-                .filter((f) => !f.mime.startsWith("image/"))
-                .map((f) => (
-                  <Button key={f.name} variant="secondary" size="sm" onClick={() => save(f)}>
-                    <FileDown aria-hidden className="size-4" />
-                    {t("downloadFile", { name: f.name.split("/").pop() ?? f.name })}
-                  </Button>
-                ))}
-            </div>
-          ) : null}
+          <FileDownloads files={run.files} />
           {run.files
             .filter((f) => f.mime.startsWith("image/"))
             .map((f) => (
@@ -600,8 +591,25 @@ function CodeRuns({ runs }: { runs: CodeRun[] }) {
   );
 }
 
-/** Saves a file the code wrote (a PDF compiled with LaTeX) under its own name. */
-function save(file: CodeRun["files"][number]) {
+/** Download buttons for the files that are not pictures (PDFs). */
+function FileDownloads({ files }: { files: AnswerFile[] }) {
+  const t = useTranslations("chat");
+  const downloads = files.filter((f) => !f.mime.startsWith("image/"));
+  if (!downloads.length) return null;
+  return (
+    <div className="flex flex-wrap gap-2">
+      {downloads.map((f) => (
+        <Button key={f.name} variant="secondary" size="sm" onClick={() => save(f)}>
+          <FileDown aria-hidden className="size-4" />
+          {t("downloadFile", { name: f.name.split("/").pop() ?? f.name })}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+/** Saves a file returned with the answer (a PDF) under its own name. */
+function save(file: AnswerFile) {
   const bytes = Uint8Array.from(atob(file.base64), (c) => c.charCodeAt(0));
   const url = URL.createObjectURL(new Blob([bytes], { type: file.mime }));
   const link = document.createElement("a");

@@ -15,6 +15,7 @@ key is read through a SecretReader at call time, as for providers.
 
 from __future__ import annotations
 
+import base64
 import re
 from collections.abc import AsyncIterator, Callable, Mapping
 from contextlib import asynccontextmanager
@@ -30,6 +31,10 @@ from mcp.client.streamable_http import streamable_http_client
 from veyntora_providers.secrets import SecretReader
 
 MAX_RESULT_CHARS = 20_000
+# Files a tool may return (a PDF it compiled): the person downloads them from the answer.
+FILE_TYPES = frozenset({"application/pdf", "image/png", "image/jpeg"})
+MAX_FILES = 5
+MAX_FILE_BYTES = 3 * 1024 * 1024
 _TIMEOUT = httpx2.Timeout(30.0, read=120.0)
 
 Auth = Literal["none", "bearer", "oauth_client", "delegated"]
@@ -71,10 +76,20 @@ class ToolPart:
 
 
 @dataclass(frozen=True, slots=True)
+class ToolFile:
+    """A file a tool returned, for the person; the model sees only its name."""
+
+    name: str
+    mime: str
+    content: bytes = field(repr=False)
+
+
+@dataclass(frozen=True, slots=True)
 class ToolOutcome:
     text: str
     is_error: bool
     parts: tuple[ToolPart, ...] = ()
+    files: tuple[ToolFile, ...] = ()
 
 
 # Instruction-like phrases in a tool description: shown to admins before enabling.
@@ -186,9 +201,46 @@ def _part(block: Any) -> ToolPart:
     return ToolPart(text=f"[{kind}]")
 
 
+def _file(block: Any) -> ToolFile | None:
+    """A PDF or picture in the result (embedded blob or image block), else None."""
+    kind = getattr(block, "type", "")
+    if kind == "resource" and isinstance(getattr(block.resource, "blob", None), str):
+        res = block.resource
+        mime, data = res.mime_type or "", res.blob
+        meta = res.meta or block.meta or {}
+        name = str(meta.get("title") or "") or str(res.uri).rstrip("/").rsplit("/", 1)[-1]
+    elif kind == "image":
+        mime, data, name = block.mime_type or "", block.data, ""
+    else:
+        return None
+    if mime not in FILE_TYPES:
+        return None
+    try:
+        content = base64.b64decode(data, validate=True)
+    except ValueError:
+        return None
+    name = re.sub(r"[^\w.\- ]", "_", name)[:120] or "file." + mime.rsplit("/", 1)[-1]
+    return ToolFile(name, mime, content)
+
+
 async def call_tool(client: Client, name: str, arguments: dict[str, Any]) -> ToolOutcome:
     result = await client.call_tool(name, arguments)
-    parts = [_part(block) for block in result.content]
+    files: list[ToolFile] = []
+    dropped: list[str] = []
+    for block in result.content:
+        file = _file(block)
+        if file is None:
+            continue
+        if len(files) < MAX_FILES and len(file.content) <= MAX_FILE_BYTES:
+            files.append(file)
+        else:
+            dropped.append(file.name)
+    parts = [_part(block) for block in result.content if _file(block) is None]
+    if dropped:
+        parts.append(ToolPart(text=f"Not passed on (too many or too large): {', '.join(dropped)}."))
+    if not parts and files:
+        names = ", ".join(f.name for f in files)
+        parts.append(ToolPart(text=f"Files for the person to download: {names}."))
     if not parts and result.structured_content is not None:
         parts.append(ToolPart(text=str(result.structured_content)))
     kept: list[ToolPart] = []
@@ -201,4 +253,6 @@ async def call_tool(client: Client, name: str, arguments: dict[str, Any]) -> Too
         kept.append(ToolPart(text, part.url, part.title))
         budget -= len(text)
     text = "\n".join(p.text for p in kept)
-    return ToolOutcome(text=text, is_error=bool(result.is_error), parts=tuple(kept))
+    return ToolOutcome(
+        text=text, is_error=bool(result.is_error), parts=tuple(kept), files=tuple(files)
+    )

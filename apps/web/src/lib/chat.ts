@@ -6,13 +6,16 @@ export const MODES: readonly Mode[] = ["auto", "fast", "agent"];
 
 export type Outcome = "answered" | "no_answer" | "blocked" | "refused";
 
+/** A file returned with an answer: a chart, or a PDF to download. */
+export type AnswerFile = { name: string; mime: string; base64: string };
+
 export type CodeRun = {
   code: string;
   stdout: string;
   stderr: string;
   exit_code: number | null;
   timed_out: boolean;
-  files: { name: string; mime: string; base64: string }[];
+  files: AnswerFile[];
 };
 
 export type CitationMeta = {
@@ -46,6 +49,8 @@ export type AnswerMeta = {
   reasoning?: string | null;
   /** Code the model ran in the sandbox (code interpreter), with output and charts. */
   code_runs?: CodeRun[] | null;
+  /** Files tools returned for the person, such as a compiled PDF (ADR 0043). */
+  files?: AnswerFile[] | null;
   /** The answer stopped at the chatbot's length limit. */
   cut_off?: boolean;
   latency_ms?: number;

@@ -16,6 +16,7 @@ effect at the next step.
 
 from __future__ import annotations
 
+import base64
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
@@ -64,12 +65,18 @@ then answer only from what they return, citing it by number. If no tool fits the
 say that you could not find it."""
 
 
+# Files tools may hand to the person in one answer (ADR 0043).
+MAX_FILES = 10
+
+
 class AgentState(TypedDict, total=False):
     run_id: str
     question: str
     language: str
     transcript: list[dict[str, Any]]
     sources: list[dict[str, Any]]
+    # Files tools returned (a compiled PDF), for the person to download: name, mime, base64.
+    files: list[dict[str, Any]]
     steps: list[dict[str, Any]]
     pending: list[dict[str, Any]]
     calls: list[dict[str, Any]]
@@ -395,6 +402,11 @@ async def run_tool(env: Env, st: AgentState, call: dict[str, Any], tool: BoundTo
     ok = not outcome.is_error
     if tool.external:
         st["external"] = True
+    kept = st.setdefault("files", [])
+    for f in outcome.files[: max(0, MAX_FILES - len(kept))]:
+        kept.append(
+            {"name": f.name, "mime": f.mime, "base64": base64.b64encode(f.content).decode()}
+        )
     # Each page or passage the tool returned is a source of its own, cited by its number.
     found = agent_tools.tool_sources(tool, outcome, len(st.get("sources", [])) + 1)
     st.setdefault("sources", []).extend(found)
@@ -529,6 +541,7 @@ async def finish(env: Env, st: AgentState) -> Answer:
         )
         return base
     base.outcome, base.text = "answered", text
+    base.files = list(st.get("files", []))
     # Document passages and tool results are cited; the panel shows them beside the answer.
     base.cited = [(n, sources[n - 1]) for n in check.cited if _citable(sources[n - 1])]
     base.warning = problem or base.warning

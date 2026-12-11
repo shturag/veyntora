@@ -523,6 +523,55 @@ async def test_an_agent_answer_below_the_threshold_follows_the_grounding_action(
         assert answer.warning == "The answer is not supported well enough by the sources."
 
 
+async def test_a_pdf_a_tool_returns_is_kept_for_the_answer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    pdf = mcp_client.ToolFile("cv-en.pdf", "application/pdf", b"%PDF-1.5 cv")
+
+    async def compiled(*_a: Any, **_k: Any) -> mcp_client.ToolOutcome:
+        text = "Compiled cv-en.pdf with pdflatex: 1 page, 1 KB."
+        return mcp_client.ToolOutcome(
+            text, False, parts=(mcp_client.ToolPart(text),), files=(pdf,) * 12
+        )
+
+    async def free(*_a: Any) -> bool:
+        return False
+
+    monkeypatch.setattr(agent_tools, "call_mcp", compiled)
+    monkeypatch.setattr(agent_tools, "rate_limited", free)
+    tool = agent_tools.BoundTool(
+        name="latex__compile_latex",
+        tool_id=UUID(int=7),
+        tool_name="compile_latex",
+        server_id=UUID(int=8),
+        server_name="latex",
+        external=False,
+        description="",
+        input_schema={},
+        access=ToolAccess.READ,
+        requires_approval=False,
+        approver_group_id=None,
+        rate_limit_per_minute=None,
+    )
+    env: Any = SimpleNamespace(
+        db=None,
+        ctx=SimpleNamespace(user_id=UUID(int=1)),
+        emit=lambda _e: None,
+        secrets=None,
+        connect=None,
+    )
+    st: Any = {"run_id": str(UUID(int=9)), "transcript": []}
+    await runner.run_tool(env, st, {"id": "c1", "arguments": '{"source": "x"}'}, tool)
+    # The model reads the summary; the person gets the PDF (at most MAX_FILES per answer).
+    assert "Compiled cv-en.pdf" in st["transcript"][-1]["content"]
+    assert len(st["files"]) == runner.MAX_FILES
+    assert st["files"][0] == {
+        "name": "cv-en.pdf",
+        "mime": "application/pdf",
+        "base64": "JVBERi0xLjUgY3Y=",
+    }
+
+
 async def test_each_page_a_tool_returns_is_a_source_with_its_address(rag: Rag) -> None:
     pages = MCPServer("city")
 

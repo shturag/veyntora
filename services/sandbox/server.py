@@ -3,8 +3,7 @@
 Reached only by the graph server, on an internal Docker network without internet access.
 Each run is a fresh `python -I` process in its own empty folder, which is deleted
 afterwards, with limits on CPU time, memory, file size, processes and wall time. Files the
-code writes (charts, CSV, PDFs compiled with LaTeX) come back with the output. Nothing is
-kept between runs.
+code writes (charts, CSV, PDF) come back with the output. Nothing is kept between runs.
 
 Standard library only; the libraries offered to the code are listed in requirements.txt.
 """

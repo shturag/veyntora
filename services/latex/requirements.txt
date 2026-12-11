@@ -1,0 +1,3 @@
+# The MCP server's libraries (pinned, the versions Veyntora's own packages use).
+mcp==2.3.0
+uvicorn==0.54.0

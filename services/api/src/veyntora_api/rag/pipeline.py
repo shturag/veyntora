@@ -254,6 +254,8 @@ class Answer:
     reasoning: str = ""
     # Code the model ran in the sandbox, with its output and charts (ADR 0030).
     code_runs: list[dict[str, Any]] = field(default_factory=list)
+    # Files tools returned for the person, such as a compiled PDF (ADR 0043).
+    files: list[dict[str, Any]] = field(default_factory=list)
     # The answer stopped at the length limit (generation.max_answer_tokens).
     cut_off: bool = False
 
@@ -945,8 +947,8 @@ def sources_block(sources: Sequence[Source]) -> str:
 # Code runs the model may make for one answer (ADR 0030).
 MAX_CODE_RUNS = 4
 _TOOL_OUTPUT_CHARS = 4000
-# Files shown with the answer: charts, and PDFs (LaTeX, ADR 0043) to download; up to this
-# size each, at most as many as the sandbox returns.
+# Files shown with the answer: charts, and PDFs to download; up to this size each, at most
+# as many as the sandbox returns.
 _SHOWN_FILE_BYTES = 700_000
 _SHOWN_FILES = 5
 
@@ -954,11 +956,8 @@ RUN_PYTHON = ToolSpec(
     "run_python",
     "Run Python 3 code in a sandbox without internet access and get back what it prints. "
     "numpy, pandas and matplotlib are installed. Save charts with plt.savefig('name.png'); "
-    "they are shown to the person. LaTeX is installed (latexmk, pdflatex, xelatex; moderncv, "
-    "KOMA-Script, fontawesome5, German): write a .tex file and run e.g. "
-    "subprocess.run(['latexmk', '-pdf', '-interaction=nonstopmode', '-halt-on-error', "
-    "'cv.tex'], capture_output=True, text=True); PDFs written are offered to the person to "
-    "download. Each run starts empty: nothing is kept between runs.",
+    "they are shown to the person; PDFs it writes are offered to download. Each run starts "
+    "empty: nothing is kept between runs.",
     {
         "type": "object",
         "properties": {"code": {"type": "string", "description": "The Python code to run."}},
@@ -969,9 +968,7 @@ RUN_PYTHON = ToolSpec(
 _CODE_NOTE = """
 You can run Python with the run_python tool. Use it for calculations, data analysis and
 charts instead of working numbers out in your head, then answer with the results. Print
-what you need to see. To make a PDF, compile LaTeX in the sandbox: the person gets the PDF
-as a download with your answer. If compiling fails, print the end of the log, fix the
-LaTeX and run again."""
+what you need to see."""
 
 
 async def _run_code(
