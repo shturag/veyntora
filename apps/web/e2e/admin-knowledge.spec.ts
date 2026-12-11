@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { expectNoA11yViolations, USERS } from "./fixtures";
+import { expectNoA11yViolations, expectSecret, USERS } from "./fixtures";
 
 test.describe("providers and data sources as a platform admin", () => {
   test.use({ storageState: USERS.admin.state });
@@ -38,7 +38,7 @@ test.describe("providers and data sources as a platform admin", () => {
     await expect(adapters.getByRole("radio")).toHaveText([/OpenAI-compatible/, /TEI/, /Voyage AI/]);
     await adapters.getByRole("radio", { name: /Voyage AI/ }).click();
     await expect(page.getByText(/External: data leaves your network/)).toBeVisible();
-    await expect(page.getByLabel("API key")).toHaveAttribute("type", "password");
+    await expectSecret(page.getByLabel("API key"));
   });
 
   test("connect source shows the settings of every connector", async ({ page }) => {
@@ -46,11 +46,11 @@ test.describe("providers and data sources as a platform admin", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Connect data source");
     await page.getByRole("radio", { name: /SharePoint Online/ }).click();
     await expect(page.getByLabel("Site address")).toBeVisible();
-    await expect(page.getByLabel("Client secret")).toHaveAttribute("type", "password");
+    await expectSecret(page.getByLabel("Client secret"));
 
     await page.getByRole("radio", { name: /S3 bucket/ }).click();
     await expect(page.getByLabel("Bucket", { exact: true })).toBeVisible();
-    await expect(page.getByLabel("Secret access key")).toHaveAttribute("type", "password");
+    await expectSecret(page.getByLabel("Secret access key"));
     await page.getByRole("button", { name: "Add folder rule" }).click();
     await expect(page.getByLabel("Folder", { exact: true })).toBeVisible();
     await expectNoA11yViolations(page);
@@ -67,7 +67,7 @@ test.describe("providers and data sources as a platform admin", () => {
     await page.getByRole("radio", { name: /Database/ }).click();
     await page.getByRole("combobox", { name: "Database", exact: true }).selectOption("sqlserver");
     await expect(page.getByLabel("Port")).toHaveValue("1433");
-    await expect(page.getByLabel("Password")).toHaveAttribute("type", "password");
+    await expectSecret(page.getByLabel("Password"));
 
     await page.getByRole("radio", { name: /File share/ }).click();
     await expect(page.getByLabel("Account (DOMAIN\\user)")).toBeVisible();
@@ -80,7 +80,9 @@ test.describe("providers and data sources as a platform admin", () => {
     const first = page.getByRole("table").getByRole("link").first();
     if ((await first.count()) === 0) test.skip(true, "no sources in this database");
     await first.click();
-    await expect(page.getByRole("heading", { level: 2, name: "Documents", exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Documents", exact: true }),
+    ).toBeVisible();
     await expect(page.getByRole("button", { name: "Sync now" })).toBeVisible();
   });
 
