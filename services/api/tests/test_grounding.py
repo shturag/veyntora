@@ -65,3 +65,16 @@ def test_abbreviations_and_numbers_do_not_end_a_sentence() -> None:
     # Split at "bzw.", the second half had no citation and counted as unsupported.
     first = "Die Anmeldung geht über BundID bzw. das Unternehmenskonto online [1]."
     assert grounding.check(first, [source]).score == 1.0
+
+
+def test_code_is_no_citation() -> None:
+    # A LaTeX CV in the answer: "[6]" is an argument count, "[10pt]" an option.
+    answer = (
+        "Your CV is below; it uses the posting's terms [1].\n\n"
+        "```latex\n\\documentclass[10pt]{article}\n"
+        "\\newcommand{\\cventry}[6]{#1 #2}\n\\cventry{2024}{Deloitte}\n```\n\n"
+        "Call it with `xs[3]` if you like."
+    )
+    g = grounding.check(answer, SOURCES)
+    assert g.invalid == ()
+    assert g.cited == (1,)

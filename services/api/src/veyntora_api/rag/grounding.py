@@ -19,6 +19,8 @@ from dataclasses import dataclass
 
 NO_ANSWER = "NO_ANSWER"
 _CITE = re.compile(r"\[(\d{1,2}(?:\s*,\s*\d{1,2})*)\]")
+# Code is not prose: "\newcommand{\cventry}[6]" or "xs[1]" is no citation and no claim.
+_CODE = re.compile(r"^(```|~~~).*?^\1[^\n]*$|`[^`\n]+`", re.MULTILINE | re.DOTALL)
 _BREAK = re.compile(r"(?<=[.!?])\s+|\n+")
 # A full stop after these does not end a sentence ("bzw. die", "z. B. der", "Nr. 5").
 _ABBREVIATIONS = frozenset(
@@ -155,9 +157,14 @@ def _terms(text: str) -> set[str]:
     return {w.lower()[:_STEM] for w in _WORD.findall(text) if w.lower() not in _STOP}
 
 
+def prose(text: str) -> str:
+    """The text without its code blocks and inline code."""
+    return _CODE.sub(" ", text)
+
+
 def citations_in(text: str) -> list[int]:
     out: list[int] = []
-    for group in _CITE.findall(text):
+    for group in _CITE.findall(prose(text)):
         for n in group.split(","):
             value = int(n)
             if value not in out:
@@ -186,6 +193,7 @@ def split_sentences(text: str) -> list[str]:
 
 
 def check(answer: str, sources: Sequence[str]) -> Grounding:
+    answer = prose(answer)
     cited_all = citations_in(answer)
     valid = set(range(1, len(sources) + 1))
     source_terms = [_terms(s) for s in sources]
