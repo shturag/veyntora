@@ -106,9 +106,9 @@ async def test_save_store_key_rotate_and_remove(db: AsyncSession) -> None:
 
     actions = (
         await db.execute(
-            sa.select(AuditEvent.action, AuditEvent.after).where(
-                AuditEvent.target_type == "integration"
-            )
+            sa.select(AuditEvent.action, AuditEvent.after)
+            .where(AuditEvent.target_type == "integration")
+            .order_by(AuditEvent.id)
         )
     ).all()
     names = [a for a, _ in actions]
