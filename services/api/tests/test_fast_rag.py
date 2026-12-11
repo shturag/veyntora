@@ -1248,3 +1248,13 @@ async def test_a_sources_documents_are_counted_filtered_and_grouped_by_error(rag
     assert len(failed) == 3
     found = await admin_sources.list_documents(sid, None, db, q="page-1")  # type: ignore[arg-type]
     assert [d.path for d in found] == ["page-1.html"]
+
+
+def test_a_capped_section_never_replaces_a_longer_passage() -> None:
+    # A whole CV in one large chunk: its section text was capped at 6,000 characters.
+    cv = "x" * 12_000
+    assert pipeline._widest({"text": cv, "parent_text": cv[:6000]}) == cv
+    assert pipeline._widest({"text": "short", "parent_text": "short and its section"}) == (
+        "short and its section"
+    )
+    assert pipeline._widest({"text": "only"}) == "only"

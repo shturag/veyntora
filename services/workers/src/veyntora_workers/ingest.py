@@ -433,7 +433,8 @@ class Ingestor:
                 payload["language"] = doc.language
             if ChunkMetadata.UPDATED_DATE in meta and doc.source_updated_at:
                 payload["updated"] = doc.source_updated_at.isoformat()
-            if c.heading_path in parents:
+            if len(parents.get(c.heading_path, "")) > len(c.text):
+                # Only when the section adds something: it is capped, a passage is not.
                 payload["parent_text"] = parents[c.heading_path]
             points.append(Point(chunk_id(doc.id, profile.key, i), vec, text, payload))
 

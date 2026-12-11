@@ -12,6 +12,7 @@ RUN apt-get update \
         fonts-lmodern \
         fonts-texgyre \
         latexmk \
+        lmodern \
         tex-gyre \
         texlive-fonts-recommended \
         texlive-lang-english \

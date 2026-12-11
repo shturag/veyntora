@@ -18,7 +18,7 @@ import hashlib
 import json
 import re
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from functools import partial
@@ -652,7 +652,7 @@ async def _recheck(db: AsyncSession, ctx: RunContext, hits: Sequence[Hit]) -> li
                 document_id=str(doc.id),
                 title=str(h.payload.get("title") or doc.title or doc.path),
                 section=str(h.payload.get("section") or ""),
-                text=str(h.payload.get("parent_text") or h.payload.get("text") or ""),
+                text=_widest(h.payload),
                 chunk_text=str(h.payload.get("text") or ""),
                 page=int(pages[0]) if pages else None,
                 score=h.score,
@@ -1665,6 +1665,14 @@ async def _generate(
             "The model returned no answer. Try again, or ask with thinking switched off."
         )
     return masker.unmask(text) if masker is not None else text
+
+
+def _widest(payload: Mapping[str, Any]) -> str:
+    """The passage's section when that is longer: a section is capped at a size, and one
+    passage (a whole CV in a large chunk) can be longer than its capped section."""
+    text = str(payload.get("text") or "")
+    parent = str(payload.get("parent_text") or "")
+    return parent if len(parent) > len(text) else text
 
 
 def _usage_attrs(ctx: RunContext, instance_id: UUID | None, usage: Usage) -> dict[str, Any]:
