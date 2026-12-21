@@ -1,25 +1,37 @@
-# Weekly update pull requests for every ecosystem in the repository. Updates of one kind are
-# grouped, so a week brings a few pull requests, not dozens.
+# Weekly update pull requests, one per ecosystem: version updates and security fixes of one
+# kind share a group, and Docker images are grouped across folders. Open pull requests are
+# not rebased after every push to main (that sent a notification each time); a conflicting
+# one is updated by commenting "@dependabot rebase".
 version: 2
 updates:
   - package-ecosystem: uv
     directory: /
     schedule: { interval: weekly, day: monday }
+    rebase-strategy: disabled
     groups:
-      python: { patterns: ["*"] }
+      python: { applies-to: version-updates, patterns: ["*"] }
+      python-security: { applies-to: security-updates, patterns: ["*"] }
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly, day: monday }
+    rebase-strategy: disabled
     groups:
-      javascript: { patterns: ["*"] }
+      javascript: { applies-to: version-updates, patterns: ["*"] }
+      javascript-security: { applies-to: security-updates, patterns: ["*"] }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly, day: monday }
+    rebase-strategy: disabled
     groups:
-      actions: { patterns: ["*"] }
+      actions: { applies-to: version-updates, patterns: ["*"] }
+      actions-security: { applies-to: security-updates, patterns: ["*"] }
   - package-ecosystem: docker
     directories: ["/services/api", "/services/graphs", "/apps/web"]
     schedule: { interval: weekly, day: monday }
+    rebase-strategy: disabled
+    groups:
+      docker: { applies-to: version-updates, patterns: ["*"] }
+      docker-security: { applies-to: security-updates, patterns: ["*"] }
     ignore:
       # Python and Node versions move with the code (requires-python, engines), not by themselves.
       - dependency-name: "python"
